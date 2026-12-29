@@ -133,7 +133,7 @@ function orion26_render_headings_field( $section, $key, $value ) {
 		<div class="orion-heading-style" data-heading-level="<?php echo esc_attr( $level ); ?>">
 			<strong><?php echo esc_html( strtoupper( $level ) ); ?></strong>
 			<input type="color" name="<?php echo esc_attr( $base ); ?>[color]" value="<?php echo esc_attr( $style['color'] ?? '#12151b' ); ?>" data-heading-prop="color" aria-label="<?php echo esc_attr( strtoupper( $level ) . ' ' . __( 'couleur', 'orion26' ) ); ?>">
-			<input type="color" name="<?php echo esc_attr( $base ); ?>[dark_color]" value="<?php echo esc_attr( $style['dark_color'] ?? '#f1eee7' ); ?>" aria-label="<?php echo esc_attr( strtoupper( $level ) . ' ' . __( 'couleur sombre', 'orion26' ) ); ?>">
+			<input type="color" name="<?php echo esc_attr( $base ); ?>[dark_color]" value="<?php echo esc_attr( $style['dark_color'] ?? '#f1eee7' ); ?>" data-heading-prop="dark-color" aria-label="<?php echo esc_attr( strtoupper( $level ) . ' ' . __( 'couleur sombre', 'orion26' ) ); ?>">
 			<select name="<?php echo esc_attr( $base ); ?>[font]" data-heading-prop="font"><?php foreach ( $fonts as $font => $label ) : ?><option value="<?php echo esc_attr( $font ); ?>"<?php selected( $style['font'] ?? 'condensed', $font ); ?>><?php echo esc_html( $label ); ?></option><?php endforeach; ?></select>
 			<input type="number" min="12" max="96" name="<?php echo esc_attr( $base ); ?>[size]" value="<?php echo esc_attr( $style['size'] ?? 24 ); ?>" data-heading-prop="size" aria-label="<?php echo esc_attr( strtoupper( $level ) . ' ' . __( 'taille', 'orion26' ) ); ?>">
 			<select name="<?php echo esc_attr( $base ); ?>[weight]" data-heading-prop="weight"><?php foreach ( array( 400, 500, 600, 700, 800, 900 ) as $weight ) : ?><option value="<?php echo esc_attr( $weight ); ?>"<?php selected( absint( $style['weight'] ?? 800 ), $weight ); ?>><?php echo esc_html( $weight ); ?></option><?php endforeach; ?></select>
@@ -141,6 +141,7 @@ function orion26_render_headings_field( $section, $key, $value ) {
 			<input type="number" min="0.8" max="2" step="0.01" name="<?php echo esc_attr( $base ); ?>[line_height]" value="<?php echo esc_attr( $style['line_height'] ?? 1.2 ); ?>" data-heading-prop="line-height" aria-label="<?php echo esc_attr( strtoupper( $level ) . ' ' . __( 'interligne', 'orion26' ) ); ?>">
 		</div><?php endforeach; ?>
 	</div>
+	<p><label><input type="checkbox" name="<?php echo esc_attr( orion26_field_name( $section, $key ) . '[force_left_align]' ); ?>" value="1"<?php checked( ! empty( $value['force_left_align'] ) ); ?>> <?php esc_html_e( 'Imposer l’alignement à gauche pour les titres H1 à H6 des articles.', 'orion26' ); ?></label></p>
 	<?php
 }
 
@@ -232,8 +233,8 @@ function orion26_render_live_preview( $values ) {
 	?>
 	<aside class="orion-live-preview" data-orion-preview>
 		<div class="orion-preview-browser">
-			<div class="orion-preview-browser__bar"><i></i><i></i><i></i></div>
-			<div class="orion-preview-page">
+			<div class="orion-preview-browser__bar"><span class="orion-preview-browser__dots" aria-hidden="true"><i></i><i></i><i></i></span><div class="orion-preview-mode" role="group" aria-label="<?php esc_attr_e( 'Mode de prévisualisation', 'orion26' ); ?>"><button type="button" class="is-active" data-orion-preview-mode="light" aria-pressed="true"><?php esc_html_e( 'Clair', 'orion26' ); ?></button><button type="button" data-orion-preview-mode="dark" aria-pressed="false"><?php esc_html_e( 'Sombre', 'orion26' ); ?></button></div></div>
+			<div class="orion-preview-page" data-orion-preview-mode="light">
 				<p class="orion-preview-kicker"><?php esc_html_e( 'Prévisualisation en direct', 'orion26' ); ?></p>
 				<div class="orion-preview-headings"><?php foreach ( array( 'h1', 'h2', 'h3', 'h4', 'h5', 'h6' ) as $level ) : ?><<?php echo esc_attr( $level ); ?> data-preview-heading="<?php echo esc_attr( $level ); ?>"><?php echo esc_html( strtoupper( $level ) . ' — ' . __( 'Titre éditorial', 'orion26' ) ); ?></<?php echo esc_attr( $level ); ?>><?php endforeach; ?></div>
 				<p class="orion-preview-article"><?php esc_html_e( 'Le corps de l’article doit rester agréable à lire, avec une hiérarchie claire et un rythme suffisamment aéré sur tous les écrans.', 'orion26' ); ?></p>
@@ -339,6 +340,9 @@ function orion26_sanitize_setting( $value, $field, $old_value ) {
 		$output   = array();
 		$fonts    = array( 'system', 'condensed', 'source-serif-4', 'atkinson-hyperlegible-next', 'lora', 'merriweather', 'literata', 'ibm-plex-sans' );
 		foreach ( array_keys( $defaults ) as $level ) {
+			if ( 'force_left_align' === $level ) {
+				continue;
+			}
 			$row = isset( $value[ $level ] ) && is_array( $value[ $level ] ) ? $value[ $level ] : array();
 			$font = sanitize_key( (string) ( $row['font'] ?? $defaults[ $level ]['font'] ) );
 			$output[ $level ] = array(
@@ -346,11 +350,12 @@ function orion26_sanitize_setting( $value, $field, $old_value ) {
 				'dark_color'  => sanitize_hex_color( (string) ( $row['dark_color'] ?? '' ) ) ?: $defaults[ $level ]['dark_color'],
 				'font'        => in_array( $font, $fonts, true ) ? $font : $defaults[ $level ]['font'],
 				'size'        => max( 12, min( 96, absint( $row['size'] ?? $defaults[ $level ]['size'] ) ) ),
-				'weight'      => in_array( absint( $row['weight'] ?? 800 ), array( 400, 500, 600, 700, 800, 900 ), true ) ? absint( $row['weight'] ) : $defaults[ $level ]['weight'],
+				'weight'      => in_array( absint( $row['weight'] ?? $defaults[ $level ]['weight'] ), array( 400, 500, 600, 700, 800, 900 ), true ) ? absint( $row['weight'] ?? $defaults[ $level ]['weight'] ) : $defaults[ $level ]['weight'],
 				'case'        => 'uppercase' === ( $row['case'] ?? '' ) ? 'uppercase' : 'none',
 				'line_height' => max( .8, min( 2, (float) ( $row['line_height'] ?? $defaults[ $level ]['line_height'] ) ) ),
 			);
 		}
+		$output['force_left_align'] = ! empty( $value['force_left_align'] ) ? 1 : 0;
 		return $output;
 	}
 	if ( 'title_styles' === $type ) {
