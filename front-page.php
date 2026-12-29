@@ -2,7 +2,7 @@
 /** Page d’accueil éditoriale Orion 26. @package Orion26 */
 get_header();
 $featured_args = array(
-	'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => min( 3, absint( orion26_setting( 'homepage.featured_posts', 3 ) ) ),
+	'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => min( 8, max( 3, absint( orion26_setting( 'homepage.featured_posts', 3 ) ) ) ),
 	'ignore_sticky_posts' => false, 'no_found_rows' => true,
 );
 $featured_tag = orion26_option( 'tag_une_article' );
@@ -28,7 +28,7 @@ $posts = $featured->posts;
 			<div class="lead-story__content"><?php orion26_category_label( $lead->ID ); ?><h1><a href="<?php echo esc_url( get_permalink( $lead ) ); ?>"><?php echo esc_html( get_the_title( $lead ) ); ?></a></h1><p class="lead-story__excerpt"><?php echo esc_html( orion26_excerpt( $lead->ID, 32 ) ); ?></p><?php orion26_post_meta( $lead->ID, true ); ?></div>
 		</article>
 		<div class="lead-stack">
-		<?php foreach ( array_slice( $posts, 1, 2 ) as $side ) : setup_postdata( $side ); ?>
+		<?php foreach ( array_slice( $posts, 1 ) as $side ) : setup_postdata( $side ); ?>
 			<article <?php post_class( 'side-story', $side->ID ); ?>>
 				<?php if ( has_post_thumbnail( $side ) ) { echo get_the_post_thumbnail( $side, 'orion26-card', array( 'class' => 'side-story__image', 'loading' => 'eager', 'decoding' => 'async', 'alt' => get_post_meta( get_post_thumbnail_id( $side ), '_wp_attachment_image_alt', true ) ?: get_the_title( $side ) ) ); } ?>
 				<div class="side-story__content"><?php orion26_category_label( $side->ID ); ?><h2><a href="<?php echo esc_url( get_permalink( $side ) ); ?>"><?php echo esc_html( get_the_title( $side ) ); ?></a></h2><?php orion26_post_meta( $side->ID, true ); ?></div>
@@ -84,8 +84,11 @@ $posts = $featured->posts;
 	orion26_render_ads( 'home_aftersingle' );
 
 	$discipline_ids = orion26_term_ids( orion26_option( 'homepage_discipline_hub', array() ) );
+	if ( ! $discipline_ids ) {
+		$discipline_ids = $featured_category_ids;
+	}
 	$disciplines = array();
-	foreach ( array_slice( $discipline_ids, 0, 12 ) as $discipline_id ) {
+	foreach ( $discipline_ids as $discipline_id ) {
 		$discipline = get_category( $discipline_id );
 		if ( ! $discipline || is_wp_error( $discipline ) ) { continue; }
 		$latest_ids = get_posts( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 1, 'fields' => 'ids', 'cat' => $discipline->term_id, 'orderby' => 'date', 'order' => 'DESC', 'no_found_rows' => true ) );
@@ -113,7 +116,7 @@ $posts = $featured->posts;
 		<section class="secondary-news" aria-labelledby="secondary-news-title">
 			<div class="section-heading"><h2 id="secondary-news-title"><?php esc_html_e( 'Actualités secondaires', 'orion26' ); ?></h2></div>
 			<div class="secondary-news__grid">
-			<?php foreach ( array_slice( $secondary_ids, 0, 6 ) as $secondary_id ) :
+			<?php foreach ( $secondary_ids as $secondary_id ) :
 				$secondary_category = get_category( $secondary_id );
 				if ( ! $secondary_category || is_wp_error( $secondary_category ) ) { continue; }
 				$secondary_query = new WP_Query( array( 'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 4, 'cat' => $secondary_category->term_id, 'post__not_in' => $used_featured_ids, 'no_found_rows' => true ) );
