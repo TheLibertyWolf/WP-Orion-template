@@ -8,6 +8,7 @@ $light_height = absint( $logos['light']['height'] ?? 92 );
 $dark_width = absint( $logos['dark']['width'] ?? $light_width );
 $dark_height = absint( $logos['dark']['height'] ?? $light_height );
 $default_scheme = orion26_setting( 'identity.default_scheme', 'auto' );
+$dark_enabled   = (bool) orion26_setting( 'identity.dark_mode', true );
 $primary_menu   = absint( orion26_setting( 'header.primary_menu', 0 ) );
 $header_width   = 'full' === orion26_setting( 'header.width', 'contained' ) ? 'orion-layout-width--full' : 'orion-container';
 ?>
@@ -18,7 +19,7 @@ $header_width   = 'full' === orion26_setting( 'header.width', 'contained' ) ? 'o
 	<meta name="viewport" content="width=device-width, initial-scale=1">
 	<meta name="theme-color" content="#0b0d12" media="(prefers-color-scheme: dark)">
 	<meta name="theme-color" content="#f7f5ef" media="(prefers-color-scheme: light)">
-	<script>window.OrionThemeDefault=<?php echo wp_json_encode( $default_scheme ); ?>;try{var t=localStorage.getItem('orion26-theme'),d=window.OrionThemeDefault;if(!t){var m=document.cookie.match(/(?:^|; )wp_user_stylesheet_switcher_js=([^;]*)/);if(m){var c=JSON.parse(decodeURIComponent(m[1]));t=String(c.s0)==='1'?'dark':'light'}}document.documentElement.dataset.theme=t||(d==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):d)}catch(e){}</script>
+	<script>window.OrionThemeDefault=<?php echo wp_json_encode( $default_scheme ); ?>;window.OrionDarkEnabled=<?php echo $dark_enabled ? 'true' : 'false'; ?>;try{var t=window.OrionDarkEnabled?localStorage.getItem('orion26-theme'):'light',d=window.OrionThemeDefault;if(!t&&window.OrionDarkEnabled){var m=document.cookie.match(/(?:^|; )wp_user_stylesheet_switcher_js=([^;]*)/);if(m){var c=JSON.parse(decodeURIComponent(m[1]));t=String(c.s0)==='1'?'dark':'light'}}document.documentElement.dataset.theme=t||(window.OrionDarkEnabled?(d==='auto'?(matchMedia('(prefers-color-scheme:dark)').matches?'dark':'light'):d):'light')}catch(e){}</script>
 	<?php wp_head(); ?>
 </head>
 <body <?php body_class(); ?>>
@@ -51,7 +52,7 @@ $header_width   = 'full' === orion26_setting( 'header.width', 'contained' ) ? 'o
 		} elseif ( ! orion26_configured_menu() ) {
 			echo '<ul class="primary-menu">';
 			wp_list_categories( array( 'title_li' => '', 'number' => 8, 'orderby' => 'count', 'order' => 'DESC', 'show_count' => false ) );
-			echo orion26_more_news_menu_item();
+			if ( orion26_setting( 'navigation.append_more', true ) ) { echo orion26_more_news_menu_item(); }
 			echo '</ul>';
 		}
 		?>
