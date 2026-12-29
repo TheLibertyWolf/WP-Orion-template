@@ -78,6 +78,33 @@
     'ibm-plex-sans': '"IBM Plex Sans", Arial, sans-serif'
   };
 
+  function previewMode() {
+    return preview.dataset.orionPreviewMode || 'light';
+  }
+
+  function updateHeadingColors() {
+    document.querySelectorAll('[data-heading-level]').forEach(function (row) {
+      var heading = preview.querySelector('[data-preview-heading="' + row.dataset.headingLevel + '"]');
+      var color = row.querySelector('[data-heading-prop="color"]');
+      var darkColor = row.querySelector('[data-heading-prop="dark-color"]');
+      if (heading) heading.style.color = previewMode() === 'dark' && darkColor ? darkColor.value : (color ? color.value : '');
+    });
+  }
+
+  function setPreviewMode(mode) {
+    preview.dataset.orionPreviewMode = mode === 'dark' ? 'dark' : 'light';
+    document.querySelectorAll('button[data-orion-preview-mode]').forEach(function (button) {
+      var active = button.dataset.orionPreviewMode === preview.dataset.orionPreviewMode;
+      button.classList.toggle('is-active', active);
+      button.setAttribute('aria-pressed', active ? 'true' : 'false');
+    });
+    updateHeadingColors();
+  }
+
+  document.querySelectorAll('button[data-orion-preview-mode]').forEach(function (button) {
+    button.addEventListener('click', function () { setPreviewMode(button.dataset.orionPreviewMode); });
+  });
+
   function updatePreview(control) {
     var target = control.dataset.orionPreviewControl;
     var value = control.value;
@@ -112,7 +139,7 @@
         if (property === 'weight') heading.style.fontWeight = value;
         if (property === 'case') heading.style.textTransform = value;
         if (property === 'line-height') heading.style.lineHeight = value;
-        if (property === 'color') heading.style.color = value;
+		if (property === 'color' || property === 'dark-color') updateHeadingColors();
       }
       control.addEventListener('input', updateHeading);
       control.addEventListener('change', updateHeading);
