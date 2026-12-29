@@ -554,6 +554,11 @@ add_action( 'wp_head', 'orion26_service_meta', 5 );
 
 /** Google Analytics et AdSense, compatibles avec les clés historiques d’AH19. */
 function orion26_google_services() {
+	/* Le gestionnaire Orion injecte ces services uniquement après consentement. */
+	if ( orion26_consent_enabled() ) {
+		return;
+	}
+
 	$analytics = sanitize_text_field( (string) orion26_service_value( 'google-analytic' ) );
 	$analytics = preg_match( '/^(?:G|UA|AW)-[A-Z0-9-]+$/i', $analytics ) ? $analytics : '';
 	if ( $analytics ) {
@@ -572,6 +577,11 @@ add_action( 'wp_head', 'orion26_google_services', 6 );
 
 /** Ajoute le code de suivi Matomo configuré par un administrateur. */
 function orion26_matomo_tag() {
+	/* Ne jamais charger la balise historique en dehors du choix « Mesure d’audience ». */
+	if ( orion26_consent_enabled() ) {
+		return;
+	}
+
 	$matomo = trim( (string) orion26_service_value( 'matomo' ) );
 	if ( ! $matomo ) {
 		return;
@@ -1094,6 +1104,11 @@ function orion26_render_ad_content( $ad, $ad_id ) {
 }
 
 function orion26_adsense_script() {
+	/* La bibliothèque publicitaire est fournie par le gestionnaire Orion après consentement marketing. */
+	if ( orion26_consent_enabled() ) {
+		return;
+	}
+
 	$client = (string) orion26_option( 'var_adsense', orion26_option( 'adsense', '' ) );
 	if ( preg_match( '/^ca-pub-[0-9]+$/', $client ) ) {
 		printf( '<script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=%1$s" crossorigin="anonymous"></script>', esc_attr( $client ) );
