@@ -219,6 +219,14 @@ function orion26_render_field( $section, $key, $field, $value ) {
 		printf( '<textarea id="%1$s" name="%2$s" rows="%3$d" class="%4$s"%5$s>%6$s</textarea>', esc_attr( $id ), esc_attr( $name ), 'code' === $type ? 10 : 5, 'code' === $type ? 'large-text code' : 'large-text', $preview, esc_textarea( (string) $value ) );
 		return;
 	}
+	if ( 'secret' === $type ) {
+		printf( '<input id="%1$s" type="password" name="%2$s" value="" class="regular-text" autocomplete="new-password" placeholder="••••••••">', esc_attr( $id ), esc_attr( $name ) );
+		return;
+	}
+	if ( 'email' === $type ) {
+		printf( '<input id="%1$s" type="email" name="%2$s" value="%3$s" class="regular-text" autocomplete="email">', esc_attr( $id ), esc_attr( $name ), esc_attr( $value ) );
+		return;
+	}
 	$input_type = in_array( $type, array( 'color', 'number', 'url' ), true ) ? $type : 'text';
 	$attrs = '';
 	foreach ( array( 'min', 'max', 'step' ) as $attribute ) {
@@ -395,6 +403,14 @@ function orion26_sanitize_setting( $value, $field, $old_value ) {
 	if ( 'url_or_path' === $type ) {
 		$value = trim( sanitize_text_field( (string) $value ) );
 		return str_starts_with( $value, '/' ) ? '/' . ltrim( $value, '/' ) : esc_url_raw( $value );
+	}
+	if ( 'email' === $type ) {
+		$email = sanitize_email( (string) $value );
+		return is_email( $email ) ? $email : $old_value;
+	}
+	if ( 'secret' === $type ) {
+		$value = trim( sanitize_text_field( (string) $value ) );
+		return '' === $value ? $old_value : $value;
 	}
 	if ( 'textarea' === $type ) {
 		return sanitize_textarea_field( (string) $value );
