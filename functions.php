@@ -696,7 +696,11 @@ function orion26_inline_colors() {
 	$color = static function ( $path, $fallback ) { return sanitize_hex_color( (string) orion26_setting( $path, $fallback ) ) ?: $fallback; };
 	$primary = $color( 'design.accent', '#ed2438' );
 	$shadow_strength = max( 0, min( 30, absint( orion26_setting( 'design.shadow_strength', 8 ) ) ) );
-	$shadow_opacity  = number_format( $shadow_strength / 100, 2, '.', '' );
+	/* 8 est la valeur historique de la maquette Orion 26+ : elle doit en restituer les ombres d'origine. */
+	$shadow_opacity       = number_format( min( 0.45, $shadow_strength * 0.0175 ), 2, '.', '' );
+	$plus_shadow_opacity  = number_format( min( 0.35, $shadow_strength * 0.0125 ), 2, '.', '' );
+	$dark_shadow_opacity  = number_format( min( 0.75, $shadow_strength * 0.0525 ), 2, '.', '' );
+	$dark_plus_opacity    = number_format( min( 0.55, $shadow_strength * 0.04 ), 2, '.', '' );
 	$values = array(
 		'--orion-accent' => $primary,
 		'--orion-accent-hover' => $color( 'design.accent_hover', '#b61629' ),
@@ -715,8 +719,8 @@ function orion26_inline_colors() {
 		'--orion-article-leading' => max( 1.3, min( 2.2, (float) orion26_setting( 'design.article_line_height', 1.8 ) ) ),
 		'--orion-title-case' => 'none' === orion26_setting( 'design.title_case', 'uppercase' ) ? 'none' : 'uppercase',
 		'--orion-radius' => max( 0, min( 30, absint( orion26_setting( 'design.radius', 14 ) ) ) ) . 'px',
-		'--orion-shadow' => '0 16px 45px rgba(16,20,28,' . $shadow_opacity . ')',
-		'--orion-plus-shadow' => '0 12px 30px rgba(16,20,28,' . $shadow_opacity . ')',
+		'--orion-shadow' => '0 18px 50px rgba(16,20,28,' . $shadow_opacity . ')',
+		'--orion-plus-shadow' => '0 12px 30px rgba(16,20,28,' . $plus_shadow_opacity . ')',
 		'--orion-quote-accent' => $color( 'design.blockquote_accent', '#b68b3d' ),
 		'--orion-quote-style' => 'normal' === orion26_setting( 'design.blockquote_style', 'italic' ) ? 'normal' : 'italic',
 		'--orion-code-bg' => $color( 'design.code_background', '#171b24' ),
@@ -740,7 +744,7 @@ function orion26_inline_colors() {
 	);
 	$root = '';
 	foreach ( $values as $property => $value ) { $root .= $property . ':' . $value . ';'; }
-	$dark = '--orion-bg:' . $color( 'design.dark_background', '#0b0d12' ) . ';--orion-surface:' . $color( 'design.dark_surface', '#11141b' ) . ';--orion-surface-2:' . $color( 'design.dark_surface_alt', '#171b24' ) . ';--orion-text:' . $color( 'design.dark_text', '#f1eee7' ) . ';--orion-muted:' . $color( 'design.dark_muted', '#a1a7b3' ) . ';--orion-line:' . $color( 'design.dark_line', '#2b303b' ) . ';--orion-shadow:0 16px 45px rgba(0,0,0,' . $shadow_opacity . ');--orion-plus-shadow:0 12px 30px rgba(0,0,0,' . $shadow_opacity . ');--orion-footer-bg:' . $color( 'footer.dark_background', '#11141b' ) . ';--orion-footer-text:' . $color( 'footer.dark_text', '#f1eee7' ) . ';--orion-footer-heading:' . $color( 'footer.dark_heading', '#b68b3d' ) . ';--orion-footer-border:' . $color( 'footer.dark_border', '#2b303b' ) . ';--orion-footer-copyright-bg:' . $color( 'footer.copyright_dark_background', '#0b0d12' ) . ';--orion-footer-copyright-text:' . $color( 'footer.copyright_dark_text', '#a1a7b3' ) . ';';
+	$dark = '--orion-bg:' . $color( 'design.dark_background', '#0b0d12' ) . ';--orion-surface:' . $color( 'design.dark_surface', '#11141b' ) . ';--orion-surface-2:' . $color( 'design.dark_surface_alt', '#171b24' ) . ';--orion-text:' . $color( 'design.dark_text', '#f1eee7' ) . ';--orion-muted:' . $color( 'design.dark_muted', '#a1a7b3' ) . ';--orion-line:' . $color( 'design.dark_line', '#2b303b' ) . ';--orion-shadow:0 22px 55px rgba(0,0,0,' . $dark_shadow_opacity . ');--orion-plus-shadow:0 14px 34px rgba(0,0,0,' . $dark_plus_opacity . ');--orion-footer-bg:' . $color( 'footer.dark_background', '#11141b' ) . ';--orion-footer-text:' . $color( 'footer.dark_text', '#f1eee7' ) . ';--orion-footer-heading:' . $color( 'footer.dark_heading', '#b68b3d' ) . ';--orion-footer-border:' . $color( 'footer.dark_border', '#2b303b' ) . ';--orion-footer-copyright-bg:' . $color( 'footer.copyright_dark_background', '#0b0d12' ) . ';--orion-footer-copyright-text:' . $color( 'footer.copyright_dark_text', '#a1a7b3' ) . ';';
 	$heading_css = $heading_dark_css = $title_css = $title_dark_css = '';
 	foreach ( orion26_settings_defaults()['design']['headings'] as $level => $defaults ) {
 		if ( 'force_left_align' === $level ) { continue; }
