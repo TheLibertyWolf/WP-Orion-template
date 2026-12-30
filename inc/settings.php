@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const ORION26_SETTINGS_OPTION = 'orion26_settings';
-const ORION26_SETTINGS_VERSION = 5;
+const ORION26_SETTINGS_VERSION = 6;
 
 /** Valeurs neutres permettant de distribuer Orion sur un autre site. */
 function orion26_settings_defaults() {
@@ -46,7 +46,9 @@ function orion26_settings_defaults() {
 			'article_size'        => 18,
 			'article_line_height' => 1.8,
 			'title_case'          => 'uppercase',
-			'radius'              => 3,
+			// La couche éditoriale historique Orion 26+ est dessinée avec ce rayon.
+			// Il reste entièrement personnalisable depuis le panneau Orion.
+			'radius'              => 14,
 			'shadow_strength'     => 8,
 			'blockquote_accent'   => '#b68b3d',
 			'blockquote_style'    => 'italic',
@@ -527,6 +529,16 @@ function orion26_upgrade_settings() {
 	$previous_version = (int) ( $stored['_version'] ?? 0 );
 	$legacy_footer_description = $stored['footer']['show_description'] ?? null;
 	$stored = orion26_array_merge_settings( orion26_settings_defaults(), $stored );
+	/*
+	 * Avant le raccordement du panneau Orion, la couche 26+ utilisait 14 px
+	 * directement dans sa feuille de style. Le réglage initial de 3 px n'était
+	 * donc pas appliqué ; le conserver au moment du raccordement rendait toutes
+	 * les cartes presque carrées. La migration restitue le rendu historique tout
+	 * en laissant ensuite le champ « Arrondi des composants » maître du résultat.
+	 */
+	if ( $previous_version < 6 && 3 === absint( $stored['design']['radius'] ?? 0 ) ) {
+		$stored['design']['radius'] = 14;
+	}
 	if ( $previous_version < 4 && false !== $legacy_footer_description && 0 !== $legacy_footer_description ) {
 		$stored['footer']['description_mode'] = 'site';
 	} elseif ( $previous_version < 4 && null !== $legacy_footer_description ) {
