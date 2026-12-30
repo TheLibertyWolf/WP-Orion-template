@@ -16,6 +16,7 @@ define( 'ORION26_URI', content_url( '/themes/' . basename( ORION26_DIR ) ) );
 // Panneau Orion natif (réglages, consentement, catégories et modules recommandés).
 require_once ORION26_DIR . '/inc/settings.php';
 require_once ORION26_DIR . '/inc/consent.php';
+require_once ORION26_DIR . '/inc/contact.php';
 require_once ORION26_DIR . '/inc/category-meta.php';
 if ( is_admin() ) {
 	require_once ORION26_DIR . '/inc/plugins.php';
