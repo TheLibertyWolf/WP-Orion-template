@@ -714,7 +714,7 @@ function orion26_inline_colors() {
 		'--orion-article-size' => max( 15, min( 26, absint( orion26_setting( 'design.article_size', 18 ) ) ) ) . 'px',
 		'--orion-article-leading' => max( 1.3, min( 2.2, (float) orion26_setting( 'design.article_line_height', 1.8 ) ) ),
 		'--orion-title-case' => 'none' === orion26_setting( 'design.title_case', 'uppercase' ) ? 'none' : 'uppercase',
-		'--orion-radius' => max( 0, min( 30, absint( orion26_setting( 'design.radius', 3 ) ) ) ) . 'px',
+		'--orion-radius' => max( 0, min( 30, absint( orion26_setting( 'design.radius', 14 ) ) ) ) . 'px',
 		'--orion-shadow' => '0 16px 45px rgba(16,20,28,' . $shadow_opacity . ')',
 		'--orion-plus-shadow' => '0 12px 30px rgba(16,20,28,' . $shadow_opacity . ')',
 		'--orion-quote-accent' => $color( 'design.blockquote_accent', '#b68b3d' ),
