@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const ORION26_SETTINGS_OPTION = 'orion26_settings';
-const ORION26_SETTINGS_VERSION = 4;
+const ORION26_SETTINGS_VERSION = 5;
 
 /** Valeurs neutres permettant de distribuer Orion sur un autre site. */
 function orion26_settings_defaults() {
@@ -188,6 +188,13 @@ function orion26_settings_defaults() {
 			'google_verification'     => '',
 			'bing_verification'       => '',
 		),
+		'contact' => array(
+			'enabled'               => 1,
+			'recipient'             => 'contact@franceracing.fr',
+			'turnstile_site_key'    => '',
+			'turnstile_secret_key'  => '',
+			'privacy_url'           => '/charte-de-confidentialite/',
+		),
 	);
 }
 
@@ -329,6 +336,17 @@ function orion26_settings_schema() {
 				'personalization_footer' => array( 'label' => 'Scripts de personnalisation — footer', 'type' => 'code', 'capability' => 'unfiltered_html' ),
 				'google_verification' => array( 'label' => 'Google Site Verification', 'type' => 'text' ),
 				'bing_verification' => array( 'label' => 'Bing Verification', 'type' => 'text' ),
+			),
+		),
+		'contact' => array(
+			'label' => 'Formulaire de contact', 'icon' => 'dashicons-email-alt', 'capability' => 'manage_options',
+			'description' => 'Réception des messages, protection Cloudflare Turnstile et lien de confidentialité.',
+			'fields' => array(
+				'enabled' => array( 'label' => 'Activer le formulaire Orion', 'type' => 'checkbox' ),
+				'recipient' => array( 'label' => 'Adresse destinataire', 'type' => 'email', 'description' => 'Les messages validés sont envoyés à cette adresse.' ),
+				'turnstile_site_key' => array( 'label' => 'Clé de site Cloudflare Turnstile', 'type' => 'text', 'description' => 'Clé publique, affichée uniquement sur les pages qui utilisent le shortcode.' ),
+				'turnstile_secret_key' => array( 'label' => 'Clé secrète Cloudflare Turnstile', 'type' => 'secret', 'description' => 'Conservée côté serveur et jamais affichée. Laissez vide pour conserver la clé existante.' ),
+				'privacy_url' => array( 'label' => 'Lien vers la charte de confidentialité', 'type' => 'url_or_path' ),
 			),
 		),
 		'access' => array(
