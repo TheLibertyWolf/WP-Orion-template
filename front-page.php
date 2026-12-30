@@ -2,7 +2,8 @@
 /** Page d’accueil éditoriale Orion 26. @package Orion26 */
 get_header();
 $featured_args = array(
-	'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => min( 8, max( 3, absint( orion26_setting( 'homepage.featured_posts', 3 ) ) ) ),
+	/* La composition de la Une est fixe : une grande carte et deux cartes latérales. */
+	'post_type' => 'post', 'post_status' => 'publish', 'posts_per_page' => 3,
 	'ignore_sticky_posts' => false, 'no_found_rows' => true,
 );
 $featured_tag = orion26_option( 'tag_une_article' );
