@@ -336,6 +336,22 @@ html[data-theme="dark"] .site-brand__image--dark, html[data-theme="dark"] .foote
 .page-shell { max-width: 880px; margin: 38px auto; padding: clamp(24px, 5vw, 56px); background: var(--orion-surface); box-shadow: var(--orion-shadow); }
 .page-shell h1 { margin-top: 0; font: 900 clamp(2.4rem, 6vw, 4.8rem)/.94 var(--orion-display); text-transform: uppercase; }
 .page-content { font-size: 1.05rem; }
+.orion-contact { max-width: 760px; padding: clamp(20px, 4vw, 38px); border: 1px solid var(--orion-line); background: var(--orion-surface); }
+.orion-contact__intro { margin-top: 0; color: var(--orion-muted); }
+.orion-contact__form { display: grid; gap: 18px; }
+.orion-contact__field { margin: 0; }
+.orion-contact__field label { display: block; margin-bottom: 7px; font-size: .78rem; font-weight: 850; letter-spacing: .04em; text-transform: uppercase; }
+.orion-contact__field input, .orion-contact__field textarea { box-sizing: border-box; width: 100%; padding: 12px 14px; border: 1px solid var(--orion-line); border-radius: 0; background: var(--orion-bg); color: var(--orion-text); }
+.orion-contact__field textarea { min-height: 180px; resize: vertical; }
+.orion-contact__field input:focus, .orion-contact__field textarea:focus { border-color: var(--orion-accent); outline: 2px solid color-mix(in srgb, var(--orion-accent) 24%, transparent); outline-offset: 1px; }
+.orion-contact__consent { margin: 0; font-size: .9rem; line-height: 1.5; }
+.orion-contact__consent input { margin-right: 7px; }
+.orion-contact__trap { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; }
+.orion-contact__submit { min-height: 44px; padding: 12px 20px; border: 1px solid var(--orion-accent); background: var(--orion-accent); color: #fff; font-weight: 850; cursor: pointer; }
+.orion-contact__submit:hover { border-color: var(--orion-accent-hover); background: var(--orion-accent-hover); }
+.orion-contact__notice { margin: 0 0 20px; padding: 13px 15px; border-left: 4px solid var(--orion-accent); background: var(--orion-bg); }
+.orion-contact__notice--success { border-left-color: #16803a; }
+.orion-contact__notice--error { border-left-color: var(--orion-accent); }
 .search-form { max-width: 760px; }
 .search-form label { display: block; margin-bottom: 8px; font-weight: 800; }
 .search-form > div { display: flex; }
