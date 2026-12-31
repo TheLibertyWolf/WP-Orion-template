@@ -3,7 +3,16 @@
 if ( ! defined( 'ABSPATH' ) ) { exit; }
 $logos       = orion26_logos();
 $logo_height = orion26_logo_display_height( 'footer' );
-$logo        = ! empty( $logos['footer']['url'] ) ? $logos['footer'] : $logos['light'];
+$footer_fallback = ! empty( $logos['footer']['url'] ) ? $logos['footer'] : $logos['light'];
+$logo_light  = orion26_image_value( orion26_setting( 'footer.logo_light_id', 0 ) );
+$logo_dark   = orion26_image_value( orion26_setting( 'footer.logo_dark_id', 0 ) );
+$logo_light  = ! empty( $logo_light['url'] ) ? $logo_light : $footer_fallback;
+$logo_dark   = ! empty( $logo_dark['url'] ) ? $logo_dark : $footer_fallback;
+$logo_dark   = ! empty( $logo_dark['url'] ) ? $logo_dark : $logo_light;
+$light_width = absint( $logo_light['width'] ?? 566 );
+$light_height = absint( $logo_light['height'] ?? 92 );
+$dark_width  = absint( $logo_dark['width'] ?? $light_width );
+$dark_height = absint( $logo_dark['height'] ?? $light_height );
 $socials     = array( 'facebook' => 'Facebook', 'instagram' => 'Instagram', 'x' => 'X', 'youtube' => 'YouTube', 'linkedin' => 'LinkedIn', 'tiktok' => 'TikTok', 'twitch' => 'Twitch' );
 $social_links = orion26_social_links();
 foreach ( array( 'facebook' => 'https://facebook.com/FranceRacing.fr', 'instagram' => 'https://instagram.com/franceracing_fr', 'x' => 'https://x.com/FranceRacingfr', 'youtube' => 'https://www.youtube.com/@franceracingfr' ) as $network => $fallback_url ) {
@@ -31,7 +40,10 @@ if ( orion26_setting( 'footer.copyright_border', true ) ) { $footer_classes[] = 
 	<div class="<?php echo esc_attr( $footer_width ); ?> site-footer__grid" style="--orion-footer-columns:<?php echo esc_attr( $columns ); ?>">
 		<div class="site-footer__identity">
 			<a class="footer-brand" href="<?php echo esc_url( home_url( '/' ) ); ?>" style="--orion-footer-logo-height:<?php echo esc_attr( $logo_height ); ?>px">
-				<?php if ( ! empty( $logo['url'] ) ) : ?><img class="footer-brand__image" src="<?php echo esc_url( $logo['url'] ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="<?php echo esc_attr( absint( $logo['width'] ?? 566 ) ); ?>" height="<?php echo esc_attr( absint( $logo['height'] ?? 92 ) ); ?>" loading="lazy" decoding="async"><?php else : ?><span class="site-brand__name"><?php bloginfo( 'name' ); ?></span><?php endif; ?>
+				<?php if ( ! empty( $logo_light['url'] ) ) : ?>
+					<img class="footer-brand__image footer-brand__image--light" src="<?php echo esc_url( wp_make_link_relative( $logo_light['url'] ) ); ?>" alt="<?php echo esc_attr( get_bloginfo( 'name' ) ); ?>" width="<?php echo esc_attr( $light_width ); ?>" height="<?php echo esc_attr( $light_height ); ?>" loading="lazy" decoding="async">
+					<img class="footer-brand__image footer-brand__image--dark" src="<?php echo esc_url( wp_make_link_relative( $logo_dark['url'] ) ); ?>" alt="" width="<?php echo esc_attr( $dark_width ); ?>" height="<?php echo esc_attr( $dark_height ); ?>" loading="lazy" decoding="async" aria-hidden="true">
+				<?php else : ?><span class="site-brand__name"><?php bloginfo( 'name' ); ?></span><?php endif; ?>
 			</a>
 			<?php if ( '' !== trim( $description ) ) : ?><p><?php echo esc_html( $description ); ?></p><?php endif; ?>
 			<ul class="footer-network-links">
