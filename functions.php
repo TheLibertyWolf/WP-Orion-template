@@ -793,7 +793,7 @@ function orion26_enforce_article_heading_alignment() {
 		return;
 	}
 
-	echo '<style id="orion26-heading-alignment-enforcement">.news-article .article-header h1,.news-article .article-content :is(h1,h2,h3,h4,h5,h6){text-align:left!important}</style>';
+	echo '<style id="orion26-heading-alignment-enforcement">.news-article .article-header h1{text-align:center!important}.news-article .article-content :is(h1,h2,h3,h4,h5,h6){text-align:left!important}</style>';
 }
 add_action( 'wp_head', 'orion26_enforce_article_heading_alignment', 999 );
 
