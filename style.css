@@ -875,6 +875,14 @@ body { font-size: var(--orion-base-size); }
 .orion-header-centered .site-actions { position: absolute; right: max(20px, calc((100% - var(--orion-container-width)) / 2)); }
 .orion-header-compact .site-header__main { min-height: min(var(--orion-header-height), 72px); }
 .article-content { font-size: var(--orion-article-size); line-height: var(--orion-article-leading); }
+.news-article .article-content :where(p, li, blockquote, td, th, dd, figcaption),
+.news-article .article-content :where(p, li, blockquote, td, th, dd, figcaption) :where(span, strong, b, em, i, u, s, small, mark) { color: var(--orion-text) !important; }
+.news-article .article-content h1, .news-article .article-content h1 :where(span, strong, b, em, i) { color: var(--orion-h1-color) !important; }
+.news-article .article-content h2, .news-article .article-content h2 :where(span, strong, b, em, i) { color: var(--orion-h2-color) !important; }
+.news-article .article-content h3, .news-article .article-content h3 :where(span, strong, b, em, i) { color: var(--orion-h3-color) !important; }
+.news-article .article-content h4, .news-article .article-content h4 :where(span, strong, b, em, i) { color: var(--orion-h4-color) !important; }
+.news-article .article-content h5, .news-article .article-content h5 :where(span, strong, b, em, i) { color: var(--orion-h5-color) !important; }
+.news-article .article-content h6, .news-article .article-content h6 :where(span, strong, b, em, i) { color: var(--orion-h6-color) !important; }
 .article-content blockquote { border-left-color: var(--orion-quote-accent); font-style: var(--orion-quote-style); }
 .article-content pre, .article-content code { background: var(--orion-code-bg); color: var(--orion-code-text); }
 .article-content :is(h1,h2,h3,h4,h5,h6), .page-content :is(h1,h2,h3,h4,h5,h6) { margin: 1.8em 0 .55em; }
