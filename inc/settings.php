@@ -10,7 +10,7 @@ if ( ! defined( 'ABSPATH' ) ) {
 }
 
 const ORION26_SETTINGS_OPTION = 'orion26_settings';
-const ORION26_SETTINGS_VERSION = 6;
+const ORION26_SETTINGS_VERSION = 7;
 
 /** Valeurs neutres permettant de distribuer Orion sur un autre site. */
 function orion26_settings_defaults() {
@@ -115,6 +115,8 @@ function orion26_settings_defaults() {
 		),
 		'footer' => array(
 			'logo_id'            => 0,
+			'logo_light_id'      => 0,
+			'logo_dark_id'       => 0,
 			'logo_height'        => 48,
 			'description_mode'   => 'site',
 			'description'        => '',
@@ -387,7 +389,8 @@ function orion26_settings_schema() {
 			'label' => 'Footer', 'icon' => 'dashicons-editor-insertmore',
 			'description' => 'Contenu, apparence, colonnes et mentions du pied de page.',
 			'fields' => array(
-				'logo_id' => array( 'label' => 'Logo du footer', 'type' => 'media' ),
+				'logo_light_id' => array( 'label' => 'Logo du footer — mode clair', 'type' => 'media', 'description' => 'Affiché lorsque le site est en mode clair.' ),
+				'logo_dark_id' => array( 'label' => 'Logo du footer — mode sombre', 'type' => 'media', 'description' => 'Affiché lorsque le site est en mode sombre.' ),
 				'logo_height' => array( 'label' => 'Hauteur du logo du footer', 'type' => 'number', 'min' => 20, 'max' => 180, 'suffix' => 'px' ),
 				'description_mode' => array( 'label' => 'Description affichée', 'type' => 'select', 'choices' => array( 'site' => 'Description générale de WordPress', 'custom' => 'Description personnalisée', 'none' => 'Aucune description' ) ),
 				'description' => array( 'label' => 'Description personnalisée', 'type' => 'textarea', 'description' => 'Utilisée lorsque « Description personnalisée » est sélectionnée ci-dessus.' ),
@@ -486,6 +489,8 @@ function orion26_migrate_legacy_settings() {
 	$settings['header']['logo_light_id']         = orion26_legacy_image_id( $legacy( 'logo_img' ) );
 	$settings['header']['logo_dark_id']          = orion26_legacy_image_id( $legacy( 'logo_dark' ) );
 	$settings['footer']['logo_id']               = orion26_legacy_image_id( $legacy( 'logo_footer' ) );
+	$settings['footer']['logo_light_id']         = $settings['footer']['logo_id'];
+	$settings['footer']['logo_dark_id']          = $settings['footer']['logo_id'];
 	$settings['header']['logo_height']           = absint( $legacy( 'logo_height', 40 ) );
 	$settings['footer']['logo_height']           = absint( $legacy( 'logo_footer_height', 48 ) ) ?: 48;
 	$settings['identity']['dark_mode']           = (int) (bool) $legacy( 'dark_mode', 1 );
@@ -536,6 +541,15 @@ function orion26_upgrade_settings() {
 	 */
 	if ( $previous_version < 6 && 3 === absint( $stored['design']['radius'] ?? 0 ) ) {
 		$stored['design']['radius'] = 14;
+	}
+	if ( $previous_version < 7 ) {
+		$legacy_footer_logo = absint( $stored['footer']['logo_id'] ?? 0 );
+		if ( empty( $stored['footer']['logo_light_id'] ) ) {
+			$stored['footer']['logo_light_id'] = $legacy_footer_logo;
+		}
+		if ( empty( $stored['footer']['logo_dark_id'] ) ) {
+			$stored['footer']['logo_dark_id'] = $legacy_footer_logo;
+		}
 	}
 	if ( $previous_version < 4 && false !== $legacy_footer_description && 0 !== $legacy_footer_description ) {
 		$stored['footer']['description_mode'] = 'site';
