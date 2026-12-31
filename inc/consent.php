@@ -9,8 +9,28 @@ function orion26_consent_enabled() {
 	return (bool) orion26_setting( 'consent.enabled', false );
 }
 
+/**
+ * Turns a legacy JavaScript-only consent payload into executable markup.
+ *
+ * Older Orion settings accepted raw tracker JavaScript. The browser-side
+ * consent loader intentionally parses payloads as HTML so that it can defer
+ * script elements until a visitor has made a choice. Raw text would otherwise
+ * be appended as a text node and never execute.
+ *
+ * @param string $payload Saved consent payload.
+ * @return string HTML payload understood by the deferred loader.
+ */
+function orion26_consent_normalize_payload( $payload ) {
+	$payload = trim( (string) $payload );
+	if ( '' === $payload || false !== strpos( $payload, '<' ) ) {
+		return $payload;
+	}
+
+	return '<script>' . $payload . '</script>';
+}
+
 function orion26_consent_payloads() {
-	$analytics = (string) orion26_setting( 'consent.analytics_head', '' );
+	$analytics = orion26_consent_normalize_payload( orion26_setting( 'consent.analytics_head', '' ) );
 	$marketing = (string) orion26_setting( 'consent.marketing_head', '' );
 	$ga_id = sanitize_text_field( (string) orion26_setting( 'consent.google_analytics_id', '' ) );
 	if ( preg_match( '/^(?:G|UA|AW)-[A-Z0-9-]+$/i', $ga_id ) ) {
