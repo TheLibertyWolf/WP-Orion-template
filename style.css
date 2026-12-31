@@ -291,11 +291,12 @@ html[data-theme="dark"] .site-brand__image--dark, html[data-theme="dark"] .foote
 .article-content blockquote::before { content: "\201D"; position: absolute; top: -.08em; right: .2em; color: var(--orion-gold); font: 700 3.2em/1 Georgia, serif; opacity: .6; }
 .article-content blockquote p { margin: .35em 0; }
 .article-content figure { max-width: 100%; margin: 2em 0; }
-.article-content .imginline { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); gap: 12px; align-items: start; }
-.article-content .imginline > a { display: block; min-width: 0; }
-.article-content .imginline > figure,
-.article-content .imginline > .wp-caption { min-width: 0; margin: 0; }
+.article-content .imginline { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start; }
+.article-content .imginline > :is(a, figure, .wp-caption, p) { display: block; min-width: 0; width: 100% !important; margin: 0; }
+.article-content .imginline > p:empty { display: none; }
+.article-content .imginline > p > :is(figure, .wp-caption) { width: 100% !important; margin: 0; }
 .article-content .imginline img { width: 100%; margin: 0; }
+@media (max-width: 680px) { .article-content .imginline { grid-template-columns: 1fr; } }
 .article-content .gallery {
 	display: grid;
 	grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
